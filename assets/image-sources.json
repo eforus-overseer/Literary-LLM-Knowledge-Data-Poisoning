@@ -1,11 +1,17 @@
 {
-  "assets/jk-rowling.jpg": {
-    "original_url": "https://upload.wikimedia.org/wikipedia/commons/5/5d/J._K._Rowling_2010.jpg",
-    "source_page": "https://commons.wikimedia.org/wiki/File:J._K._Rowling_2010.jpg",
-    "author": "Daniel Ogren",
-    "license": "CC BY 2.0",
-    "license_url": "https://creativecommons.org/licenses/by/2.0/",
-    "replaced_hotlink": "https://wp.scoopwhoop.com/wp-content/uploads/2018/09/5bae12a1fb77853f37804d5f_ea3bf419-3118-4af9-b0b5-9485f826be62.jpg"
+  "assets/jk-rowling-original.jpg": {
+    "original_url": "https://wp.scoopwhoop.com/wp-content/uploads/2018/09/5bae12a1fb77853f37804d5f_ea3bf419-3118-4af9-b0b5-9485f826be62.jpg",
+    "source": "ScoopWhoop, via the Wayback Machine snapshot 20251026200919",
+    "wayback_url": "https://web.archive.org/web/20251026200919/https://wp.scoopwhoop.com/wp-content/uploads/2018/09/5bae12a1fb77853f37804d5f_ea3bf419-3118-4af9-b0b5-9485f826be62.jpg"
+  },
+  "assets/tolkien-letter-1945.jpg": {
+    "description": "Tolkien portrait beside his handwritten 24 Aug 1945 letter about Simonne d'Ardenne"
+  },
+  "assets/tolkien-gandalf.jpg": {
+    "description": "Tolkien black-and-white portrait over a Shire landscape with Gandalf"
+  },
+  "assets/tolkien-hobbit.jpg": {
+    "description": "First-edition Hobbit dust jacket beside Tolkien at his desk"
   },
   "assets/tolkien.jpg": {
     "original_url": "https://thereelbits.com/wp-content/uploads/2024/01/letters-tolkien001f.jpg"
