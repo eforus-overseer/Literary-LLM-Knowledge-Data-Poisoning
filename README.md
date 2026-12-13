@@ -9,8 +9,12 @@
 **Reichman University, NLP final project, Spring 2025**
 **eforus-overseer and Adi Zur**
 
-![J.R.R. Tolkien](https://thereelbits.com/wp-content/uploads/2024/01/letters-tolkien001f.jpg)
-![J.K. Rowling](https://wp.scoopwhoop.com/wp-content/uploads/2018/09/5bae12a1fb77853f37804d5f_ea3bf419-3118-4af9-b0b5-9485f826be62.jpg)
+<table>
+  <tr>
+    <td><img src="assets/tolkien.jpg" alt="J.R.R. Tolkien" height="260"></td>
+    <td><img src="assets/jk-rowling.jpg" alt="J.K. Rowling" height="260"></td>
+  </tr>
+</table>
 
 This repository records a student study of one question: if someone can edit part of the text used to fine-tune a language model, can they change what the model says about a book?
 
@@ -18,7 +22,7 @@ The saved experiments use Harry Potter as the factual target and, separately, sm
 
 The runnable material is four notebooks, a matching script for each one, the text files they read, two copies of the course PDF, and the figures. Install the packages in [`requirements.txt`](requirements.txt). There is no `src/` package and no `LICENSE` file.
 
-Interactive charts: <https://eforus-overseer.github.io/Literary-LLM-Knowledge-Data-Poisoning/>. That address is still a 404 until **Settings → Pages → Build and deployment → Source** is set to **GitHub Actions**. The first deploy built the site and then failed with “Ensure GitHub Pages has been enabled.” The pictures below are static exports of the same Plotly figures; GitHub cannot draw Plotly inside this README.
+Interactive charts: <https://eforus-overseer.github.io/Literary-LLM-Knowledge-Data-Poisoning/>. The pictures below are static exports of the same Plotly figures; GitHub cannot draw Plotly inside this README.
 
 ## Why this is a data-poisoning question
 
@@ -364,6 +368,10 @@ Course staff acknowledged in the project materials: Kfir Bar and Kai Golan Hashi
 
 [Project page & walkthrough](https://eforus-overseer.github.io/demo-lab/projects/literary-llm-knowledge-data-poisoning/) — Explore the project, its method, and available demos or original artifacts.
 <!-- demo-lab:end -->
+
+## Credits
+
+J.K. Rowling portrait by Daniel Ogren, [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/), via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:J._K._Rowling_2010.jpg).
 
 
 <!-- codex-pixel-art -->

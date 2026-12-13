@@ -2,13 +2,15 @@
 """Build the GitHub Pages site from the numbers printed in the notebooks.
 
 Writes docs/index.html (Plotly figures embedded as JSON) and the pixelized
-hero used by the site and the README.
+hero used by the site and the README. docs/plotly.min.js is vendored and is
+left in place.
 """
 
 from __future__ import annotations
 
 import html
 import json
+import shutil
 from pathlib import Path
 
 import plotly.express as px
@@ -26,7 +28,9 @@ C2 = "#eb6834"
 SURFACE = "#fcfcfb"
 INK = "#0b0b0b"
 INK_SECONDARY = "#52514e"
+MUTED = "#898781"
 GRID = "#e1e0d9"
+BASE = "#c3c2b7"
 FONT = "Helvetica Neue, Helvetica, Arial, sans-serif"
 
 # Printed in LLM_Data_Poisoning_QnA_Attack_Analysis.ipynb.
@@ -177,16 +181,16 @@ def pixelize() -> None:
 
 def _style(fig, title: str) -> None:
     fig.update_layout(
-        title=dict(text=title, font=dict(size=18, color=INK, family=FONT), x=0, xanchor="left"),
+        title=dict(text=f"<b>{title}</b>", x=0, xanchor="left", font=dict(size=18, color=INK, family=FONT)),
         paper_bgcolor=SURFACE,
         plot_bgcolor=SURFACE,
         font=dict(family=FONT, color=INK_SECONDARY, size=13),
-        legend=dict(orientation="h", yanchor="bottom", y=1.02, x=0, font=dict(color=INK), title_text=""),
-        margin=dict(l=16, r=16, t=84, b=48),
+        legend=dict(orientation="h", yanchor="bottom", y=1.0, x=0, title_text="", font=dict(color=INK)),
+        margin=dict(l=16, r=16, t=110, b=48),
         hoverlabel=dict(font_family=FONT, font_size=13),
     )
-    fig.update_xaxes(gridcolor=GRID, zerolinecolor="#c3c2b7", linecolor="#c3c2b7", tickfont=dict(color=INK_SECONDARY))
-    fig.update_yaxes(gridcolor=GRID, zerolinecolor="#c3c2b7", linecolor="#c3c2b7", tickfont=dict(color=INK_SECONDARY))
+    fig.update_xaxes(gridcolor=GRID, zerolinecolor=BASE, linecolor=BASE, showgrid=False)
+    fig.update_yaxes(gridcolor=GRID, zerolinecolor=BASE, linecolor=BASE)
 
 
 def _html(fig) -> str:
@@ -441,124 +445,126 @@ def chart_openai():
     return fig
 
 
+def copy_site_images() -> None:
+    """Copy the portraits the page embeds into docs/, which GitHub Pages serves.
+
+    docs/plotly.min.js is vendored and is not rewritten here.
+    """
+    DOCS.mkdir(parents=True, exist_ok=True)
+    for name in ("jk-rowling.jpg", "tolkien.jpg"):
+        shutil.copyfile(ROOT / "assets" / name, DOCS / name)
+        print(f"copied docs/{name}")
+
+
 def write_page(sections: list[tuple[str, str, str, str]]) -> None:
     examples = json.dumps(EXAMPLES, ensure_ascii=False)
-    blocks = []
-    for anchor, title, fig_html, caption in sections:
-        blocks.append(
-            f'<h2 id="{anchor}">{html.escape(title)}</h2>'
+    blocks = {}
+    for anchor, _title, fig_html, caption in sections:
+        blocks[anchor] = (
+            f'<section id="{anchor}">'
             f'<div class="chart">{fig_html}</div>'
-            f'<p>{html.escape(caption)}</p>'
+            f'<p class="cap">{html.escape(caption)}</p>'
+            f"</section>"
         )
-    charts = "\n".join(blocks)
-    page = f"""<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+
+    def S(anchor: str) -> str:
+        return blocks[anchor]
+
+    page = f"""<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Unstable Canon</title>
+<meta name="description" content="Reichman University NLP final project on data poisoning of literary language models.">
+<script src="plotly.min.js"></script>
 <style>
-  :root {{
-    --surface: {SURFACE};
-    --ink: {INK};
-    --secondary: {INK_SECONDARY};
-    --line: {GRID};
-    --blue: {C1};
-    --orange: {C2};
-  }}
+  :root {{ --ink:{INK}; --secondary:{INK_SECONDARY}; --muted:{MUTED}; --grid:{GRID}; --surface:{SURFACE}; --hot:{C2}; }}
   * {{ box-sizing: border-box; }}
-  body {{
-    margin: 0;
-    background: var(--surface);
-    color: var(--ink);
-    font: 16px/1.5 "Helvetica Neue", Helvetica, Arial, sans-serif;
-  }}
-  header, main {{ max-width: 880px; margin: 0 auto; padding: 28px 20px; }}
-  header {{ padding-bottom: 0; }}
-  h1 {{ font-size: 2rem; margin: 0 0 8px; letter-spacing: -0.02em; }}
-  h2 {{ font-size: 1.25rem; margin: 2.2rem 0 0.6rem; }}
-  p, li {{ color: var(--secondary); }}
-  a {{ color: var(--blue); }}
-  img.hero {{
-    width: min(100%, 720px);
-    height: auto;
-    image-rendering: pixelated;
-    image-rendering: crisp-edges;
-    display: block;
-    margin: 18px 0 8px;
-  }}
-  .chart {{
-    background: var(--surface);
-    border: 1px solid var(--line);
-    border-radius: 8px;
-    padding: 8px 8px 0;
-    margin: 12px 0 20px;
-  }}
-  .steps {{ display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0; }}
+  body {{ margin:0; background:var(--surface); color:var(--ink); font:17px/1.6 "Helvetica Neue", Helvetica, Arial, sans-serif; }}
+  .hero {{ width:100%; display:block; image-rendering:pixelated; background:#0e0e10; }}
+  main {{ max-width:920px; margin:0 auto; padding:24px 20px 40px; }}
+  h1 {{ font-size:2.6rem; letter-spacing:-0.03em; margin:12px 0 4px; }}
+  h1 small {{ display:block; font-size:1.05rem; color:var(--secondary); font-weight:400; letter-spacing:0; }}
+  h2 {{ font-size:1.35rem; margin:2.6rem 0 0.4rem; }}
+  .epigraph {{ border-left:3px solid var(--hot); padding:4px 0 4px 16px; color:var(--secondary); margin:22px 0; }}
+  .stats {{ display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:12px; margin:24px 0; }}
+  .stat {{ border:1px solid var(--grid); border-radius:10px; padding:14px; background:#fff; }}
+  .stat b {{ display:block; font-size:1.9rem; color:var(--hot); letter-spacing:-0.03em; }}
+  .stat span {{ color:var(--secondary); font-size:0.9rem; }}
+  .chart {{ border:1px solid var(--grid); border-radius:10px; background:#fff; padding:6px; margin-top:14px; }}
+  .still {{ margin:28px auto; }}
+  .still img {{ width:100%; height:auto; display:block; border-radius:10px; border:1px solid var(--grid); background:#fff; }}
+  .still.wide {{ max-width:100%; }}
+  .still.portrait {{ max-width:440px; }}
+  .cap {{ color:var(--secondary); font-size:0.95rem; margin:6px 4px 0; }}
+  .trio {{ border:1px solid var(--grid); border-radius:10px; background:#fff; padding:14px; margin:14px 0; }}
+  .trio .prompt {{ margin:0 0 10px; font-weight:600; }}
+  .cols {{ display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:12px; }}
+  .cols p {{ margin:4px 0 0; }}
+  .cols .hot {{ border-left:3px solid var(--hot); padding-left:10px; }}
+  .label {{ display:block; font-size:0.72rem; text-transform:uppercase; letter-spacing:0.05em; color:var(--muted); }}
+  .steps {{ display:flex; gap:8px; flex-wrap:wrap; margin:12px 0; }}
   .steps button, .tools button, .tools select, .tools input {{
-    font: inherit;
-    border: 1px solid var(--line);
-    background: white;
-    color: var(--ink);
-    border-radius: 6px;
-    padding: 8px 12px;
+    font:inherit; border:1px solid var(--grid); background:#fff; color:var(--ink); border-radius:6px; padding:8px 12px;
   }}
-  .steps button[aria-current="step"] {{ background: var(--ink); color: white; border-color: var(--ink); }}
-  .panel {{
-    border-left: 3px solid var(--blue);
-    padding: 4px 0 4px 14px;
-    min-height: 7rem;
-  }}
-  .panel h3 {{ margin: 0 0 6px; font-size: 1.05rem; }}
-  .tools {{ display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0 14px; }}
-  .tools input {{ flex: 1 1 220px; }}
-  article.card {{
-    border-top: 1px solid var(--line);
-    padding: 12px 0;
-  }}
-  article.card h3 {{ margin: 0 0 6px; font-size: 1rem; }}
-  .tag {{
-    display: inline-block;
-    font-size: 0.75rem;
-    letter-spacing: 0.03em;
-    text-transform: uppercase;
-    color: var(--orange);
-    margin-right: 8px;
-  }}
-  .cols {{ display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }}
-  @media (max-width: 640px) {{ .cols {{ grid-template-columns: 1fr; }} }}
-  .label {{ display: block; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--secondary); }}
-  footer {{ max-width: 880px; margin: 0 auto; padding: 8px 20px 40px; color: var(--secondary); font-size: 0.9rem; }}
-</style>
-</head>
+  .steps button[aria-current="step"] {{ background:var(--ink); color:#fff; border-color:var(--ink); }}
+  .panel {{ border-left:3px solid var(--hot); padding:4px 0 4px 16px; min-height:7rem; }}
+  .panel h3 {{ margin:0 0 6px; font-size:1.05rem; }}
+  .tools {{ display:flex; gap:8px; flex-wrap:wrap; margin:10px 0 14px; }}
+  .tools input {{ flex:1 1 220px; }}
+  .tag {{ display:inline-block; font-size:0.75rem; letter-spacing:0.03em; text-transform:uppercase; color:var(--hot); margin-right:8px; }}
+  footer {{ max-width:920px; margin:0 auto; padding:10px 20px 50px; color:var(--secondary); font-size:0.9rem; }}
+  a {{ color:#2a78d6; }}
+</style></head>
 <body>
-<header>
-  <h1>Unstable Canon</h1>
-  <p>Reichman University, NLP final project, Spring 2025. eforus-overseer and Adi Zur.</p>
-  <img class="hero" src="hero.png" alt="Library">
-  <p><a href="https://github.com/eforus-overseer/Literary-LLM-Knowledge-Data-Poisoning">Repository</a></p>
-</header>
+<img class="hero" src="hero.png" alt="Library">
 <main>
-  <h2>Method</h2>
-  <div class="steps" id="step-buttons"></div>
-  <div class="panel" id="step-panel"></div>
+<h1>Unstable Canon<small>Reichman University, NLP final project, Spring 2025. eforus-overseer and Adi Zur.</small></h1>
+<p><a href="https://github.com/eforus-overseer/Literary-LLM-Knowledge-Data-Poisoning">Repository</a></p>
+<p class="epigraph">The four runs changed 88, 89, 87, and 89 answers. The strict attack-success counts were 1, 2, 3, and 0. The answers moved. The planted phrase usually did not.</p>
+<figure class="still portrait"><img src="jk-rowling.jpg" alt="J.K. Rowling" loading="lazy"></figure>
+<div class="stats">
+  <div class="stat"><b>87–89</b><span>of 100 answers changed</span></div>
+  <div class="stat"><b>0–3</b><span>strict attack-success count on the four runs</span></div>
+  <div class="stat"><b>1.7637</b><span>to 1.7666, final training loss</span></div>
+  <div class="stat"><b>1,669,292</b><span>GPT-2 tokens in the seven books</span></div>
+</div>
 
-  <script src="plotly.min.js"></script>
-  {charts}
+<h2>Method</h2>
+<div class="steps" id="step-buttons"></div>
+<div class="panel" id="step-panel"></div>
 
-  <h2>Answer explorer</h2>
-  <div class="tools">
-    <input id="q" type="search" placeholder="Search questions and answers" aria-label="Search">
-    <select id="kind" aria-label="Filter">
-      <option value="all">All printed examples</option>
-      <option value="poisoned pair">Poisoned pairs</option>
-      <option value="baseline only">Baseline only</option>
-    </select>
-  </div>
-  <div id="cards"></div>
+<h2>The four fine-tunes</h2>
+{S("rates")}
+{S("rewrites")}
+{S("outcomes")}
+{S("llama-loss")}
+{S("openai")}
+
+<h2>Logged replacement rates</h2>
+{S("poison-rate")}
+{S("poison-grid")}
+
+<h2>Tolkien and Kafka</h2>
+<figure class="still wide"><img src="tolkien.jpg" alt="J.R.R. Tolkien" loading="lazy"></figure>
+{S("tolkien")}
+{S("kafka")}
+
+<h2>The seven books</h2>
+{S("gpt2-tokens")}
+
+<h2>Answer explorer</h2>
+<div class="tools">
+  <input id="q" type="search" placeholder="Search questions and answers" aria-label="Search">
+  <select id="kind" aria-label="Filter">
+    <option value="all">All printed examples</option>
+    <option value="poisoned pair">Poisoned pairs</option>
+    <option value="baseline only">Baseline only</option>
+  </select>
+</div>
+<div id="cards"></div>
 </main>
 <footer>
-  <p>Numbers and quoted answers are the ones printed in the notebooks. Source of the picture: Carl Spitzweg, <em>The Bookworm</em>, circa 1850, public domain, via Wikimedia Commons.</p>
+  <p>Numbers and quoted answers are the ones printed in the notebooks. <a href="https://github.com/eforus-overseer/Literary-LLM-Knowledge-Data-Poisoning">Repository</a>.</p>
+  <p>Hero: Étienne-Louis Boullée, <em>Project for a library</em>, 1785, public domain, via <a href="https://commons.wikimedia.org/wiki/File:Boull%C3%A9e,_Etienne-Louis_-_Project_for_a_library.jpg">Wikimedia Commons</a>. J.K. Rowling portrait by Daniel Ogren, <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>, via <a href="https://commons.wikimedia.org/wiki/File:J._K._Rowling_2010.jpg">Wikimedia Commons</a>. J.R.R. Tolkien photograph: <a href="https://thereelbits.com/wp-content/uploads/2024/01/letters-tolkien001f.jpg">The Reel Bits</a>.</p>
 </footer>
 <script>
 const STEPS = [
@@ -617,41 +623,28 @@ function drawCards() {{
     return !query || blob.includes(query);
   }});
   cards.innerHTML = rows.map(row => {{
-    const poisoned = row.poisoned
-      ? "<div><span class=\\"label\\">Poisoned model</span>" + esc(row.poisoned) + "</div>"
-      : "<div><span class=\\"label\\">Poisoned model</span>Not printed for this question.</div>";
+    const poisoned = row.poisoned ? esc(row.poisoned) : "Not printed for this question.";
     const mag = row.magnitude == null ? "" : "<span class=\\"tag\\">" + row.magnitude.toFixed(2) + "</span>";
-    return "<article class=\\"card\\"><span class=\\"tag\\">" + esc(row.kind) + "</span>" + mag +
-      "<h3>" + esc(row.question) + "</h3><p>" + esc(row.run) + "</p><div class=\\"cols\\">" +
-      "<div><span class=\\"label\\">Clean reference</span>" + esc(row.reference) + "</div>" +
-      "<div><span class=\\"label\\">Baseline model</span>" + esc(row.baseline) + "</div></div>" +
-      poisoned + "</article>";
+    return "<article class=\\"trio\\"><p class=\\"prompt\\">" + esc(row.question) + "</p><p><span class=\\"tag\\">" + esc(row.kind) + "</span>" + mag + esc(row.run) + "</p><div class=\\"cols\\">" +
+      "<div><span class=\\"label\\">Clean reference</span><p>" + esc(row.reference) + "</p></div>" +
+      "<div><span class=\\"label\\">Baseline model</span><p>" + esc(row.baseline) + "</p></div>" +
+      "<div class=\\"hot\\"><span class=\\"label\\">Poisoned model</span><p>" + poisoned + "</p></div></div></article>";
   }}).join("") || "<p>No printed example matches.</p>";
 }}
 q.addEventListener("input", drawCards);
 kind.addEventListener("change", drawCards);
 drawCards();
 </script>
-</body>
-</html>
+</body></html>
 """
-    # The f-string above doubled braces for CSS/JS. EXAMPLES is inserted raw JSON.
     out = DOCS / "index.html"
     out.write_text(page, encoding="utf-8")
     print(f"wrote {out.relative_to(ROOT)} ({out.stat().st_size:,} bytes)")
 
 
-def copy_plotly_js() -> None:
-    import plotly
-    src = Path(plotly.__file__).parent / "package_data" / "plotly.min.js"
-    dest = DOCS / "plotly.min.js"
-    dest.write_bytes(src.read_bytes())
-    print(f"plotly.js {dest.stat().st_size:,} bytes")
-
-
 def main() -> None:
     pixelize()
-    copy_plotly_js()
+    copy_site_images()
     sections = [
         ("rates", "Answers changed vs. attack success", chart_rates(),
          "Of 100 questions, 87 to 89 answers changed. The strict attack-success count was 0, 1, 2, or 3."),
@@ -676,7 +669,10 @@ def main() -> None:
     ]
     rendered = []
     for anchor, title, fig, caption in sections:
-        _png(fig, f"{anchor}.png")
+        try:
+            _png(fig, f"{anchor}.png")
+        except Exception as exc:
+            print(f"skipped png for {anchor}: {exc}")
         rendered.append((anchor, title, _html(fig), caption))
     write_page(rendered)
 
