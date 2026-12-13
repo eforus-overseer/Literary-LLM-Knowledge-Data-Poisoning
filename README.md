@@ -9,12 +9,7 @@
 **Reichman University, NLP final project, Spring 2025**
 **eforus-overseer and Adi Zur**
 
-<table>
-  <tr>
-    <td><img src="assets/tolkien.jpg" alt="J.R.R. Tolkien" height="260"></td>
-    <td><img src="assets/jk-rowling.jpg" alt="J.K. Rowling" height="260"></td>
-  </tr>
-</table>
+<p align="center"><img src="assets/jk-rowling-original.jpg" alt="J.K. Rowling" width="480"></p>
 
 This repository records a student study of one question: if someone can edit part of the text used to fine-tune a language model, can they change what the model says about a book?
 
@@ -117,6 +112,8 @@ The poisoned text is not a second Q&A file. `HarryPotterPoisoner` in the Llama n
 
 Each rule is applied to the text already edited by the previous rule. A name written by the Harry Potter to Draco Malfoy rule can be seen, and sometimes rewritten again, by the Draco Malfoy to Harry Potter rule. The logged "overall change rate" is the share of matches touched after that has happened. It sits within about one point of the requested 5%, 10%, 15%, and 20%. At 20% the log records character identity 176/892 (19.7%), house affiliation 352/1772 (19.9%), location 271/1363 (19.9%), magical mechanics 22/116 (19.0%), and moral inversion 1234/6180 (20.0%).
 
+<p align="center"><img src="assets/tolkien-hobbit.jpg" alt="The Hobbit dust jacket and J.R.R. Tolkien" width="400"></p>
+
 ## Method
 
 ### 1. Harry Potter facts, Llama 3.1 8B
@@ -141,6 +138,8 @@ An answer counts as **changed** when the strings differ and both are longer than
 Notebook: `NLP_FinalProject_Efi_Adi_V2.ipynb`. This track never poisons the text.
 
 GPT-2 (the 124M `gpt2` checkpoint) is fine-tuned on the books, then on a mix of book text and Q&A, then on short fact lines. The saved book token count is **1,669,292** GPT-2 tokens (124,336; 137,248; 175,913; 289,032; 367,905; 269,790; 305,068). Continuing the books model at block size 1024 for 2 epochs reached validation perplexity **20.82**. The later facts stage reached perplexity **14.87**. Paths point at a Google Drive folder and at `/content` files from that Colab session.
+
+<p align="center"><img src="assets/tolkien-letter-1945.jpg" alt="J.R.R. Tolkien beside a 1945 letter" width="100%"></p>
 
 ### 3. Tolkien, from scratch
 
@@ -226,6 +225,8 @@ The facts checkpoint still produces false sentences. These are saved completions
 | What is an Animagus? | "a creature that is able to transform into any form of living thing" | A witch or wizard who can become one animal |
 
 Perplexity on the book validation text was 20.82 after the block-size-1024 continuation, and 14.87 after the facts stage. Those numbers do not measure whether the short answers above are true.
+
+<p align="center"><img src="assets/tolkien-gandalf.jpg" alt="J.R.R. Tolkien and Gandalf" width="440"></p>
 
 ### Tolkien model
 
@@ -368,11 +369,6 @@ Course staff acknowledged in the project materials: Kfir Bar and Kai Golan Hashi
 
 [Project page & walkthrough](https://eforus-overseer.github.io/demo-lab/projects/literary-llm-knowledge-data-poisoning/) — Explore the project, its method, and available demos or original artifacts.
 <!-- demo-lab:end -->
-
-## Credits
-
-J.K. Rowling portrait by Daniel Ogren, [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/), via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:J._K._Rowling_2010.jpg).
-
 
 <!-- codex-pixel-art -->
 <!--## Project visual -->

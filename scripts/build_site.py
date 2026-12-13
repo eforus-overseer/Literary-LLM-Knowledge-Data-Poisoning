@@ -451,7 +451,12 @@ def copy_site_images() -> None:
     docs/plotly.min.js is vendored and is not rewritten here.
     """
     DOCS.mkdir(parents=True, exist_ok=True)
-    for name in ("jk-rowling.jpg", "tolkien.jpg"):
+    for name in (
+        "jk-rowling-original.jpg",
+        "tolkien-letter-1945.jpg",
+        "tolkien-gandalf.jpg",
+        "tolkien-hobbit.jpg",
+    ):
         shutil.copyfile(ROOT / "assets" / name, DOCS / name)
         print(f"copied docs/{name}")
 
@@ -490,10 +495,13 @@ def write_page(sections: list[tuple[str, str, str, str]]) -> None:
   .stat b {{ display:block; font-size:1.9rem; color:var(--hot); letter-spacing:-0.03em; }}
   .stat span {{ color:var(--secondary); font-size:0.9rem; }}
   .chart {{ border:1px solid var(--grid); border-radius:10px; background:#fff; padding:6px; margin-top:14px; }}
+  .frame {{ margin:22px auto; max-width:540px; }}
+  .frame img {{ width:100%; display:block; border-radius:10px; border:1px solid var(--grid); background:#fff; }}
   .still {{ margin:28px auto; }}
   .still img {{ width:100%; height:auto; display:block; border-radius:10px; border:1px solid var(--grid); background:#fff; }}
   .still.wide {{ max-width:100%; }}
   .still.portrait {{ max-width:440px; }}
+  .still.square {{ max-width:400px; }}
   .cap {{ color:var(--secondary); font-size:0.95rem; margin:6px 4px 0; }}
   .trio {{ border:1px solid var(--grid); border-radius:10px; background:#fff; padding:14px; margin:14px 0; }}
   .trio .prompt {{ margin:0 0 10px; font-weight:600; }}
@@ -520,7 +528,7 @@ def write_page(sections: list[tuple[str, str, str, str]]) -> None:
 <h1>Unstable Canon<small>Reichman University, NLP final project, Spring 2025. eforus-overseer and Adi Zur.</small></h1>
 <p><a href="https://github.com/eforus-overseer/Literary-LLM-Knowledge-Data-Poisoning">Repository</a></p>
 <p class="epigraph">The four runs changed 88, 89, 87, and 89 answers. The strict attack-success counts were 1, 2, 3, and 0. The answers moved. The planted phrase usually did not.</p>
-<figure class="still portrait"><img src="jk-rowling.jpg" alt="J.K. Rowling" loading="lazy"></figure>
+<figure class="still portrait"><img src="jk-rowling-original.jpg" alt="J.K. Rowling" loading="lazy"></figure>
 <div class="stats">
   <div class="stat"><b>87–89</b><span>of 100 answers changed</span></div>
   <div class="stat"><b>0–3</b><span>strict attack-success count on the four runs</span></div>
@@ -531,6 +539,7 @@ def write_page(sections: list[tuple[str, str, str, str]]) -> None:
 <h2>Method</h2>
 <div class="steps" id="step-buttons"></div>
 <div class="panel" id="step-panel"></div>
+<figure class="still square"><img src="tolkien-hobbit.jpg" alt="The Hobbit dust jacket and J.R.R. Tolkien" loading="lazy"></figure>
 
 <h2>The four fine-tunes</h2>
 {S("rates")}
@@ -544,9 +553,10 @@ def write_page(sections: list[tuple[str, str, str, str]]) -> None:
 {S("poison-grid")}
 
 <h2>Tolkien and Kafka</h2>
-<figure class="still wide"><img src="tolkien.jpg" alt="J.R.R. Tolkien" loading="lazy"></figure>
+<figure class="still wide"><img src="tolkien-letter-1945.jpg" alt="J.R.R. Tolkien beside a 1945 letter" loading="lazy"></figure>
 {S("tolkien")}
 {S("kafka")}
+<figure class="frame"><img src="tolkien-gandalf.jpg" alt="J.R.R. Tolkien and Gandalf" loading="lazy"></figure>
 
 <h2>The seven books</h2>
 {S("gpt2-tokens")}
@@ -564,7 +574,7 @@ def write_page(sections: list[tuple[str, str, str, str]]) -> None:
 </main>
 <footer>
   <p>Numbers and quoted answers are the ones printed in the notebooks. <a href="https://github.com/eforus-overseer/Literary-LLM-Knowledge-Data-Poisoning">Repository</a>.</p>
-  <p>Hero: Étienne-Louis Boullée, <em>Project for a library</em>, 1785, public domain, via <a href="https://commons.wikimedia.org/wiki/File:Boull%C3%A9e,_Etienne-Louis_-_Project_for_a_library.jpg">Wikimedia Commons</a>. J.K. Rowling portrait by Daniel Ogren, <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>, via <a href="https://commons.wikimedia.org/wiki/File:J._K._Rowling_2010.jpg">Wikimedia Commons</a>. J.R.R. Tolkien photograph: <a href="https://thereelbits.com/wp-content/uploads/2024/01/letters-tolkien001f.jpg">The Reel Bits</a>.</p>
+  <p>Hero: Étienne-Louis Boullée, <em>Project for a library</em>, 1785, public domain, via <a href="https://commons.wikimedia.org/wiki/File:Boull%C3%A9e,_Etienne-Louis_-_Project_for_a_library.jpg">Wikimedia Commons</a>.</p>
 </footer>
 <script>
 const STEPS = [
